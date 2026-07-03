@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aletheia Systems — See what's true. Build what's next.</title>
+<meta name="description" content="Aletheia Systems builds the websites, AI automation, and business analytics that ambitious companies run on. Free consultation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08080a;
+    --bg-soft:#0d0d10;
+    --text:#f5f5f7;
+    --text-dim:#8a8a90;
+    --text-faint:#4d4d52;
+    --accent:#e8b04d;
+    --accent-soft:rgba(232,176,77,0.14);
+    --accent-dim:rgba(232,176,77,0.55);
+    --line:rgba(245,245,247,0.09);
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html, body{
+    height:100%;
+    overflow:hidden;
+  }
+
+  html{
+    background:var(--bg);
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--accent-soft); color:var(--accent); }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--accent-dim);
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:16px;
+    height:1px;
+    background:var(--accent-dim);
+  }
+
+  h1,h2,h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+  }
+
+  .accent-word{ color:var(--accent); transition:text-shadow .4s var(--ease); }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px clamp(20px,5vw,60px);
+    background:transparent;
+    transition:background .4s var(--ease), border-color .4s var(--ease), backdrop-filter .4s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(8,8,10,0.72);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+  }
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:clamp(18px,3vw,40px);
+  }
+  .nav-links a{
+    font-size:13.5px;
+    color:var(--text-dim);
+    transition:color .25s var(--ease);
+  }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-cta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    padding:9px 18px;
+    border:1px solid var(--accent-dim);
+    border-radius:100px;
+    color:var(--accent) !important;
+    transition:background .25s var(--ease), color .25s var(--ease);
+    white-space:nowrap;
+  }
+  .nav-cta:hover{ background:var(--accent); color:#08080a !important; }
+  .nav-hide-mobile{ display:flex; }
+  @media(max-width:720px){ .nav-hide-mobile{ display:none; } }
+
+  /* ---------- SECTIONS / SCROLL SNAP ---------- */
+  .scroller{
+    height:100vh;
+    overflow-y:scroll;
+    overflow-x:hidden;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+  }
+  section{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:120px clamp(20px,6vw,80px);
+    scroll-snap-align:start;
+    overflow:hidden;
+  }
+
+  /* ---------- GLOW / SIGNATURE ---------- */
+  .glow{
+    position:absolute;
+    width:900px;
+    height:900px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--accent-soft) 0%, rgba(232,176,77,0.05) 40%, transparent 70%);
+    filter:blur(10px);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity 1.6s var(--ease);
+    z-index:0;
+  }
+  section.in-view .glow{ opacity:1; }
+  @keyframes breathe{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.06); }
+  }
+  .glow{ animation:breathe 9s ease-in-out infinite; }
+
+  .grid-dots{
+    position:absolute;
+    inset:0;
+    background-image:radial-gradient(circle, rgba(245,245,247,0.055) 1px, transparent 1px);
+    background-size:34px 34px;
+    mask-image:radial-gradient(ellipse 60% 60% at 50% 50%, black 30%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 60% 60% at 50% 50%, black 30%, transparent 75%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  [data-reveal]{
+    opacity:0;
+    transform:translateY(22px);
+    transition:opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  section.in-view [data-reveal]{ opacity:1; transform:translateY(0); }
+  [data-reveal="1"]{ transition-delay:.05s; }
+  [data-reveal="2"]{ transition-delay:.18s; }
+  [data-reveal="3"]{ transition-delay:.31s; }
+  [data-reveal="4"]{ transition-delay:.44s; }
+
+  /* ---------- HERO ---------- */
+  #home{ text-align:center; }
+  #home h1{
+    font-size:clamp(2.6rem, 7vw, 5.6rem);
+    max-width:16ch;
+    margin:26px auto 22px;
+    position:relative;
+    z-index:1;
+  }
+  #home p.sub{
+    max-width:46ch;
+    margin:0 auto;
+    color:var(--text-dim);
+    font-size:clamp(1rem,1.6vw,1.15rem);
+    line-height:1.6;
+    position:relative;
+    z-index:1;
+  }
+  .hero-art{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:min(90vw, 640px);
+    height:min(90vw, 640px);
+    stroke:var(--accent);
+    stroke-width:1;
+    z-index:0;
+    pointer-events:none;
+    opacity:0;
+    animation:heroArtIn 1.8s var(--ease) .3s forwards, breathe 12s ease-in-out infinite 2s;
+  }
+  @keyframes heroArtIn{
+    from{ opacity:0; transform:translate(-50%,-50%) scale(0.92); }
+    to{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:42px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    color:var(--text-faint);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    z-index:1;
+  }
+  .scroll-cue .line{
+    width:1px;
+    height:34px;
+    background:linear-gradient(var(--text-faint), transparent);
+    animation:scrolldown 2s ease-in-out infinite;
+  }
+  @keyframes scrolldown{
+    0%{ transform:scaleY(0); transform-origin:top; }
+    50%{ transform:scaleY(1); transform-origin:top; }
+    50.01%{ transform-origin:bottom; }
+    100%{ transform:scaleY(0); transform-origin:bottom; }
+  }
+
+  /* ---------- SERVICE SECTIONS ---------- */
+  .service{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+    max-width:1180px;
+    width:100%;
+    text-align:left;
+  }
+  .service.reverse{ direction:rtl; }
+  .service.reverse > *{ direction:ltr; }
+  .service-copy{ position:relative; z-index:1; }
+  .service-copy h2{
+    font-size:clamp(2rem,4.2vw,3.1rem);
+    margin:18px 0 20px;
+    max-width:13ch;
+  }
+  .service-copy p{
+    color:var(--text-dim);
+    font-size:1.05rem;
+    line-height:1.7;
+    max-width:42ch;
+    margin-bottom:34px;
+  }
+  .service-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    z-index:1;
+  }
+  .service-icon svg{
+    width:100%;
+    max-width:280px;
+    height:auto;
+    stroke:var(--accent);
+    opacity:0.9;
+    transition:transform .5s var(--ease), opacity .5s var(--ease), filter .5s var(--ease);
+  }
+  .service:hover .service-icon svg{
+    transform:scale(1.06);
+    opacity:1;
+    filter:drop-shadow(0 0 22px rgba(232,176,77,0.45));
+  }
+  .service-copy h2{
+    transition:color .4s var(--ease);
+  }
+  .service:hover .service-copy h2 .accent-word{
+    text-shadow:0 0 24px rgba(232,176,77,0.5);
+  }
+
+  .btn-primary{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--accent);
+    color:#08080a;
+    font-weight:600;
+    font-size:14.5px;
+    padding:14px 26px;
+    border-radius:100px;
+    border:none;
+    cursor:pointer;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+    box-shadow:0 0 0 0 rgba(232,176,77,0.4);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 30px rgba(232,176,77,0.22); }
+
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:transparent;
+    color:var(--text);
+    font-weight:500;
+    font-size:14.5px;
+    padding:13px 25px;
+    border-radius:100px;
+    border:1px solid var(--line);
+    cursor:pointer;
+    transition:border-color .3s var(--ease), background .3s var(--ease);
+  }
+  .btn-ghost:hover{ border-color:var(--text-dim); background:rgba(245,245,247,0.03); }
+
+  @media(max-width:860px){
+    .service, .service.reverse{ grid-template-columns:1fr; text-align:center; direction:ltr; }
+    .service-copy p{ margin-left:auto; margin-right:auto; }
+    .service-icon svg{ max-width:180px; margin-top:10px; }
+    .service-icon{ order:-1; }
+  }
+
+  /* ---------- FINAL CTA ---------- */
+  #cta{ text-align:center; }
+  #cta .eyebrow{ margin-bottom:20px; }
+  #cta h2{
+    font-size:clamp(2.1rem,5vw,3.6rem);
+    max-width:18ch;
+    margin:0 auto 18px;
+    position:relative; z-index:1;
+  }
+  #cta p{
+    color:var(--text-dim);
+    max-width:40ch;
+    margin:0 auto 38px;
+    position:relative; z-index:1;
+    font-size:1.05rem;
+  }
+  #cta .btn-primary{ padding:17px 36px; font-size:15.5px; position:relative; z-index:1; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:40px clamp(20px,6vw,80px) 46px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid var(--line);
+    color:var(--text-faint);
+    font-size:12.5px;
+    font-family:'IBM Plex Mono',monospace;
+    flex-wrap:wrap;
+    gap:12px;
+    scroll-snap-align:end;
+  }
+  footer a{ color:var(--text-dim); transition:color .25s; }
+  footer a:hover{ color:var(--accent); }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(4,4,5,0.7);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .35s var(--ease), visibility .35s var(--ease);
+    padding:20px;
+  }
+  .modal-overlay.open{ opacity:1; visibility:visible; }
+  .modal{
+    background:#0e0e12;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:40px clamp(24px,5vw,48px);
+    max-width:440px;
+    width:100%;
+    text-align:center;
+    transform:translateY(14px) scale(.98);
+    transition:transform .35s var(--ease);
+  }
+  .modal-overlay.open .modal{ transform:translateY(0) scale(1); }
+  .modal h3{
+    font-size:1.5rem;
+    margin:6px 0 10px;
+  }
+  .modal p.free-note{
+    color:var(--accent);
+    font-size:13px;
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:0.02em;
+    margin-bottom:26px;
+  }
+  .modal-actions{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .modal-actions .btn-primary, .modal-actions .btn-ghost{
+    justify-content:center;
+    width:100%;
+  }
+  .modal-close{
+    position:absolute;
+    top:16px; right:18px;
+    background:none;
+    border:none;
+    color:var(--text-faint);
+    font-size:20px;
+    cursor:pointer;
+    line-height:1;
+    padding:6px;
+  }
+  .modal{ position:relative; }
+  .modal-close:hover{ color:var(--text); }
+
+  /* toast for AI bot placeholder */
+  .toast{
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:#151519;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-size:13px;
+    padding:14px 22px;
+    border-radius:100px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .35s var(--ease), transform .35s var(--ease);
+    z-index:1100;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">Aletheia Systems</div>
+  <div class="nav-links">
+    <div class="nav-hide-mobile" style="display:flex; gap:inherit;">
+      <a href="#websites">Websites</a>
+      <a href="#automation">Automation</a>
+      <a href="#analytics">Analytics</a>
+    </div>
+    <a href="#" class="nav-cta" onclick="openAIBot(event)">Enquire</a>
+  </div>
+</nav>
+
+<main class="scroller">
+
+  <!-- ================= HERO ================= -->
+  <section id="home">
+    <div class="glow" style="top:10%; left:50%; transform:translateX(-50%);"></div>
+    <div class="grid-dots"></div>
+    <svg class="hero-art" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="300" cy="300" r="240" stroke-opacity="0.14"/>
+      <circle cx="300" cy="300" r="190" stroke-opacity="0.2"/>
+      <circle cx="300" cy="300" r="140" stroke-opacity="0.28"/>
+      <circle cx="300" cy="300" r="90" stroke-opacity="0.4"/>
+      <line x1="300" y1="20" x2="300" y2="90" stroke-opacity="0.35"/>
+      <line x1="300" y1="510" x2="300" y2="580" stroke-opacity="0.35"/>
+      <line x1="20" y1="300" x2="90" y2="300" stroke-opacity="0.35"/>
+      <line x1="510" y1="300" x2="580" y2="300" stroke-opacity="0.35"/>
+      <line x1="107" y1="107" x2="155" y2="155" stroke-opacity="0.2"/>
+      <line x1="493" y1="107" x2="445" y2="155" stroke-opacity="0.2"/>
+      <line x1="107" y1="493" x2="155" y2="445" stroke-opacity="0.2"/>
+      <line x1="493" y1="493" x2="445" y2="445" stroke-opacity="0.2"/>
+    </svg>
+    <span class="eyebrow" data-reveal="1">Aletheia Systems</span>
+    <h1 data-reveal="2">See what's <span class="accent-word">true</span>.<br>Build what's <span class="accent-word">next</span>.</h1>
+    <p class="sub" data-reveal="3">We design the websites, AI automation, and analytics systems that ambitious businesses run on, grounded in what's actually happening, not what's assumed.</p>
+    <div class="scroll-cue"><span>Scroll</span><span class="line"></span></div>
+  </section>
+
+  <!-- ================= WEBSITES ================= -->
+  <section id="websites">
+    <div class="glow" style="bottom:-10%; left:10%;"></div>
+    <div class="service">
+      <div class="service-copy">
+        <span class="eyebrow" data-reveal="1">Websites</span>
+        <h2 data-reveal="2">Seen. Trusted. <span class="accent-word">Chosen.</span></h2>
+        <p data-reveal="3">A website is the first conversation you have with a stranger. We build ones that hold attention, earn trust in seconds, and make the next step obvious, so visitors become clients, not tabs they meant to close.</p>
+        <button class="btn-ghost" data-reveal="4" onclick="openServiceModal('Websites')">Know more →</button>
+      </div>
+      <div class="service-icon" data-reveal="3">
+        <svg viewBox="0 0 200 160" fill="none" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="180" height="140" rx="10"/>
+          <line x1="10" y1="40" x2="190" y2="40"/>
+          <circle cx="26" cy="25" r="3"/>
+          <circle cx="38" cy="25" r="3"/>
+          <circle cx="50" cy="25" r="3"/>
+          <line x1="30" y1="62" x2="150" y2="62" stroke-opacity="0.5"/>
+          <line x1="30" y1="80" x2="170" y2="80" stroke-opacity="0.5"/>
+          <line x1="30" y1="98" x2="120" y2="98" stroke-opacity="0.5"/>
+          <rect x="30" y="118" width="60" height="18" rx="9"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUTOMATION ================= -->
+  <section id="automation">
+    <div class="glow" style="top:0%; right:5%;"></div>
+    <div class="service reverse">
+      <div class="service-copy">
+        <span class="eyebrow" data-reveal="1">AI Automation</span>
+        <h2 data-reveal="2">While you sleep, <span class="accent-word">business happens.</span></h2>
+        <p data-reveal="3">Custom AI chatbots that answer instantly, and booking automation that fills your calendar without a single back-and-forth email. No lead waits. No slot gets missed. It just runs.</p>
+        <button class="btn-ghost" data-reveal="4" onclick="openServiceModal('AI Automation')">Know more →</button>
+      </div>
+      <div class="service-icon" data-reveal="3">
+        <svg viewBox="0 0 200 160" fill="none" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="70" cy="70" r="10"/>
+          <circle cx="150" cy="40" r="8"/>
+          <circle cx="160" cy="110" r="9"/>
+          <circle cx="90" cy="130" r="7"/>
+          <circle cx="40" cy="120" r="6"/>
+          <line x1="70" y1="70" x2="150" y2="40" stroke-opacity="0.6"/>
+          <line x1="70" y1="70" x2="160" y2="110" stroke-opacity="0.6"/>
+          <line x1="70" y1="70" x2="90" y2="130" stroke-opacity="0.6"/>
+          <line x1="70" y1="70" x2="40" y2="120" stroke-opacity="0.6"/>
+          <line x1="150" y1="40" x2="160" y2="110" stroke-opacity="0.3"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANALYTICS ================= -->
+  <section id="analytics">
+    <div class="glow" style="bottom:0%; left:0%;"></div>
+    <div class="service">
+      <div class="service-copy">
+        <span class="eyebrow" data-reveal="1">Business Analytics</span>
+        <h2 data-reveal="2">Stop guessing. <span class="accent-word">Start knowing.</span></h2>
+        <p data-reveal="3">The answers are already inside your spreadsheets and reports, just buried. We build the dashboards and models that surface them, so every decision you make is backed by what's actually true.</p>
+        <button class="btn-ghost" data-reveal="4" onclick="openServiceModal('Business Analytics')">Know more →</button>
+      </div>
+      <div class="service-icon" data-reveal="3">
+        <svg viewBox="0 0 200 160" fill="none" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="140" x2="180" y2="140"/>
+          <rect x="35" y="95" width="22" height="45"/>
+          <rect x="75" y="70" width="22" height="70"/>
+          <rect x="115" y="50" width="22" height="90"/>
+          <rect x="155" y="20" width="15" height="120"/>
+          <line x1="35" y1="100" x2="167" y2="24" stroke-opacity="0.5" stroke-dasharray="3 4"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section id="cta">
+    <div class="glow" style="top:50%; left:50%; transform:translate(-50%,-50%);"></div>
+    <span class="eyebrow" data-reveal="1">Let's talk</span>
+    <h2 data-reveal="2">Ready to see what's true for your business?</h2>
+    <p data-reveal="3">Your first consultation is free. No pitch, just a clear look at what's possible.</p>
+    <button class="btn-primary" data-reveal="4" onclick="openAIBot(event)">Enquire now →</button>
+  </section>
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <span>© <span id="year"></span> Aletheia Systems</span>
+    <span>Nairobi, Kenya</span>
+  </footer>
+
+</main>
+
+<!-- ================= SERVICE MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <h3 id="modalTitle">Let's talk</h3>
+    <p class="free-note">Your first consultation is free</p>
+    <div class="modal-actions">
+      <a class="btn-primary" href="https://calendly.com/systemsaletheia/30min" target="_blank" rel="noopener">Schedule instantly →</a>
+      <!-- TODO (Mike): wire this to open your AI bot popup once it's built -->
+      <button class="btn-ghost" onclick="openAIBot(event)">Book a meeting</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">AI assistant coming soon — this button will open it live.</div>
+
+<script>
+  // ---------- NAV BACKGROUND ON SCROLL ----------
+  const nav = document.getElementById('nav');
+  const scrollContainer = document.querySelector('.scroller');
+  scrollContainer.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollContainer.scrollTop > 40);
+  }, { passive:true });
+
+  // ---------- REVEAL ON SCROLL ----------
+  const sections = document.querySelectorAll('section');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in-view');
+    });
+  }, { threshold: 0.25 });
+  sections.forEach(s => io.observe(s));
+
+  // ---------- FOOTER YEAR ----------
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- SERVICE MODAL ----------
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  function openServiceModal(serviceName){
+    modalTitle.textContent = serviceName;
+    modalOverlay.classList.add('open');
+  }
+  function closeModal(){
+    modalOverlay.classList.remove('open');
+  }
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ---------- AI BOT TRIGGER (Voiceflow) ----------
+  // Every "Enquire" and "Book a meeting" button in this file calls this
+  // function. It opens the Voiceflow widget once loaded; falls back to
+  // a toast if the widget script hasn't finished loading yet.
+  function openAIBot(e){
+    if (e) e.preventDefault();
+    closeModal();
+    if (window.voiceflow && window.voiceflow.chat) {
+      window.voiceflow.chat.open();
+    } else {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+  }
+</script>
+
+<!-- ================= AI CHAT WIDGET (VOICEFLOW) ================= -->
+<script type="text/javascript">
+  (function(d, t) {
+      var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+      v.onload = function() {
+        window.voiceflow.chat.load({
+          verify: { projectID: '687bf8d70dde4cc3e9cb9a0f' },
+          url: 'https://general-runtime.voiceflow.com',
+          versionID: 'production',
+          voice: {
+            url: "https://runtime-api.voiceflow.com"
+          }
+        });
+      }
+      v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs"; v.type = "text/javascript"; s.parentNode.insertBefore(v, s);
+  })(document, 'script');
+</script>
+
+</body>
+</html>
